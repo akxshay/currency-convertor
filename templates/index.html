@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FX — Currency Converter</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="bg-grid"></div>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">FX<span>.</span></div>
+    <div class="tagline">Live Currency Converter</div>
+  </header>
+
+  <!-- CONVERTER CARD -->
+  <div class="card converter-card">
+    <div class="converter-grid">
+
+      <!-- FROM -->
+      <div class="currency-block">
+        <label>From</label>
+        <select id="fromCur" onchange="onCurrencyChange()">
+          {% for code, (name, flag) in currencies.items() %}
+          <option value="{{ code }}" {{ 'selected' if code == 'USD' }}>
+            {{ flag }} {{ code }} — {{ name }}
+          </option>
+          {% endfor %}
+        </select>
+        <input type="number" id="amount" value="1" min="0.01" step="any"
+               oninput="onAmountChange()" placeholder="Amount" />
+      </div>
+
+      <!-- SWAP -->
+      <button class="swap-btn" onclick="swapCurrencies()" title="Swap">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <path d="M3 8h16M3 8l4-4M3 8l4 4M19 14H3M19 14l-4-4M19 14l-4 4"
+                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <!-- TO -->
+      <div class="currency-block">
+        <label>To</label>
+        <select id="toCur" onchange="onCurrencyChange()">
+          {% for code, (name, flag) in currencies.items() %}
+          <option value="{{ code }}" {{ 'selected' if code == 'INR' }}>
+            {{ flag }} {{ code }} — {{ name }}
+          </option>
+          {% endfor %}
+        </select>
+        <div class="result-box" id="resultBox">
+          <span id="resultValue">—</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RATE INFO -->
+    <div class="rate-info" id="rateInfo">
+      <span id="rateText">Enter an amount to convert</span>
+      <span id="lastUpdated" class="updated"></span>
+    </div>
+
+    <!-- ERROR -->
+    <div class="error-box" id="errorBox"></div>
+  </div>
+
+  <!-- QUICK AMOUNTS -->
+  <div class="quick-amounts">
+    <span class="quick-label">Quick:</span>
+    {% for amt in [100, 500, 1000, 5000, 10000] %}
+    <button class="quick-btn" onclick="setAmount({{ amt }})">{{ amt }}</button>
+    {% endfor %}
+  </div>
+
+  <!-- LIVE RATES TABLE -->
+  <div class="card rates-card">
+    <div class="rates-header">
+      <h2>Live Rates</h2>
+      <div class="rates-base">
+        Base: <select id="baseCur" onchange="loadRates()">
+          {% for code, (name, flag) in currencies.items() %}
+          <option value="{{ code }}" {{ 'selected' if code == 'USD' }}>
+            {{ flag }} {{ code }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="rates-grid" id="ratesGrid">
+      <div class="rates-loading">Loading rates…</div>
+    </div>
+    <div class="rates-updated" id="ratesUpdated"></div>
+  </div>
+
+  <footer>
+    Rates from <a href="https://www.exchangerate-api.com" target="_blank">ExchangeRate-API</a>
+    · Updated daily
+  </footer>
+
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
